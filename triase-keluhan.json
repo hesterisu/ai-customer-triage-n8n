@@ -1,0 +1,347 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Layanan Keluhan Pelanggan",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "nama_pelanggan"
+            },
+            {
+              "fieldLabel": "pesan_pelanggan"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "652ad45b-8be5-46a8-bfb4-e38f5949a031",
+      "name": "On form submission",
+      "webhookId": "554b697e-5112-46f4-bc40-58fa3eb81a6a"
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.pesan_pelanggan }}",
+        "attributes": {
+          "attributes": [
+            {
+              "name": "kategori",
+              "description": "Pilih: Barang Rusak, Pengiriman, atau Pertanyaan Umum"
+            },
+            {
+              "name": "tingkat_darurat",
+              "description": "Jawab TINGGI jika marah/rugi, atau RENDAH jika bertanya biasa"
+            },
+            {
+              "name": "solusi_ai",
+              "description": "Buat 1 kalimat balasan sopan untuk pelanggan"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8acfb8e0-5165-4013-9738-8053bddcc655",
+      "name": "Information Extractor"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        208
+      ],
+      "id": "96401538-1984-411a-9995-e2bccf42633e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "fYzoNzcaSD190lGd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2bcce19b-767d-4518-95d1-e4844358b9e2",
+              "leftValue": "={{ $json.output.tingkat_darurat }}",
+              "rightValue": "TINGGI",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        592,
+        0
+      ],
+      "id": "54a531f4-7af1-44ac-8d27-0137d032a618",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "10dpAv8a3CW0z8o6VNi1tNaHqWNTeBuVFpEVFKyFbyJE",
+          "mode": "list",
+          "cachedResultName": "Sistem Triase Keluhan AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10dpAv8a3CW0z8o6VNi1tNaHqWNTeBuVFpEVFKyFbyJE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Komplain Darurat",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10dpAv8a3CW0z8o6VNi1tNaHqWNTeBuVFpEVFKyFbyJE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nama Pelanggan": "={{ $('On form submission').item.json.nama_pelanggan }}",
+            "Isi Pesan": "={{ $('On form submission').item.json.pesan_pelanggan }}",
+            "Kategori": "={{ $('Information Extractor').item.json.output.kategori }}",
+            "Solusi Draft AI": "={{ $('Information Extractor').item.json.output.solusi_ai }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nama Pelanggan",
+              "displayName": "Nama Pelanggan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Isi Pesan",
+              "displayName": "Isi Pesan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kategori",
+              "displayName": "Kategori",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Solusi Draft AI",
+              "displayName": "Solusi Draft AI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        -43.95721027255058
+      ],
+      "id": "5c76833d-2392-4aeb-adde-c6aa50c780e7",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F8ltKvbDXndMuvX2",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "10dpAv8a3CW0z8o6VNi1tNaHqWNTeBuVFpEVFKyFbyJE",
+          "mode": "list",
+          "cachedResultName": "Sistem Triase Keluhan AI",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10dpAv8a3CW0z8o6VNi1tNaHqWNTeBuVFpEVFKyFbyJE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1336626772,
+          "mode": "list",
+          "cachedResultName": "Pesan Biasa",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/10dpAv8a3CW0z8o6VNi1tNaHqWNTeBuVFpEVFKyFbyJE/edit#gid=1336626772"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nama Pelanggan": "={{ $('On form submission').item.json.nama_pelanggan }}",
+            "Isi Pesan": "={{ $('On form submission').item.json.pesan_pelanggan }}",
+            "Kategori": "={{ $('Information Extractor').item.json.output.kategori }}",
+            "Solusi Draft AI": "={{ $('Information Extractor').item.json.output.solusi_ai }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nama Pelanggan",
+              "displayName": "Nama Pelanggan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Isi Pesan",
+              "displayName": "Isi Pesan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kategori",
+              "displayName": "Kategori",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Solusi Draft AI",
+              "displayName": "Solusi Draft AI",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        96
+      ],
+      "id": "3ecedd29-76e8-4918-9cba-a8c7b85a3c91",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "F8ltKvbDXndMuvX2",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Information Extractor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Information Extractor": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "db113105-ef11-48fa-99c4-14a629e0bb8f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5cc943d4ae6916ea9778c0f172fae91b3eca2808cc21151f2bab4c4481700f83"
+  },
+  "nodeGroups": [],
+  "id": "OVzYt8jBrP6FA9eF",
+  "tags": []
+}
