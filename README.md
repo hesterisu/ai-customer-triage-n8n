@@ -3,9 +3,11 @@
 ![n8n](https://img.shields.io/badge/Orchestration-n8n-FF6D5A?style=for-the-badge&logo=n8n&logoColor=white)
 ![Google Gemini](https://img.shields.io/badge/AI_Engine-Google_Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white)
 ![Google Sheets](https://img.shields.io/badge/Database-Google_Sheets-34A853?style=for-the-badge&logo=googlesheets&logoColor=white)
-![Status](https://img.shields.io/badge/Status-Completed-success?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-v1_Prototipe-yellow?style=for-the-badge)
 
 Solusi otomasi proses bisnis (*Business Process Automation*) yang mengintegrasikan **n8n**, **Google Gemini AI**, dan **Google Sheets** untuk mengklasifikasikan pesan masuk pelanggan secara otomatis, menyusun draf balasan awal, serta memisahkan jalur eskalasi antara komplain berprioritas tinggi dan pertanyaan umum.
+
+> **📌 Ada Versi 2.** Dokumen ini menjelaskan **v1 (prototipe)**. Setelah review kritis, alur diperkuat di folder [`v2/`](v2/README.md): validasi output AI, penanganan error, pencegahan draf yang mengarang fakta, dan notifikasi Telegram. Daftar temuan dan perbaikannya ada di [tabel perbaikan v2](v2/README.md#1-mengapa-ada-versi-2).
 
 ---
 
@@ -17,8 +19,8 @@ Pada operasional layanan pelanggan (*Customer Support*) skala berkembang, seluru
 * **Waktu Respons Awal yang Lambat:** Staf harus membaca konteks pesan dan mengetik balasan dasar dari nol untuk setiap tiket yang masuk.
 
 ### Dampak Implementasi Sistem
-* **Kecepatan Triase:** Memangkas waktu penyortiran dan penentuan prioritas tiket dari rata-rata **2–3 menit menjadi < 10 detik** per pesan.
-* **Eskalasi Otomatis:** Komplain kritis langsung terisolasi di tab khusus untuk segera ditindaklanjuti oleh tim senior.
+* **Kecepatan Triase (estimasi):** Diperkirakan memangkas waktu penyortiran dan penentuan prioritas tiket dari rata-rata **2–3 menit menjadi < 10 detik** per pesan. Angka ini estimasi dan belum diukur secara sistematis.
+* **Pemisahan Otomatis:** Komplain kritis langsung terisolasi di tab khusus untuk ditindaklanjuti tim senior. Pada v1 belum ada notifikasi, sehingga tim perlu memeriksa tab tersebut secara berkala; notifikasi Telegram ditambahkan di [v2](v2/README.md).
 
 ---
 
@@ -99,6 +101,6 @@ Untuk menjalankan atau memodifikasi workflow ini di lingkungan n8n Anda sendiri:
 
 ## 8. Rencana Pengembangan Selanjutnya (*Future Improvements*)
 
-* **Notifikasi Real-Time:** Menambahkan node **Telegram** atau **Slack** pada cabang `True` agar supervisor langsung menerima peringatan di ponsel saat ada komplain berstatus `TINGGI`.
+* **Notifikasi Real-Time:** ✅ Sudah diimplementasikan di [v2](v2/README.md) lewat **Telegram** pada cabang `True`. Opsi **Slack** masih terbuka.
 * **Integrasi Omnichannel:** Mengganti pemicu formulir web dengan **Webhook WhatsApp Business API** atau **Email Trigger**.
 * **Migrasi Basis Data:** Meningkatkan penyimpanan dari Google Sheets ke **PostgreSQL** untuk mendukung volume tiket skala enterprise dan pembuatan dashboard analitik di Looker Studio/Power BI.
